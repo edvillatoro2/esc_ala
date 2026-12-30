@@ -1,11 +1,13 @@
 {% doc %}
   Renders a free shipping progress bar.
 
-  @param {number} [threshold] - free shipping threshold in cents. Default: 7500 ($75.00)
+  @param {number} [threshold] - Override threshold in cents. Defaults to the theme setting.
 {% enddoc %}
 
 {%- liquid
-  assign threshold = threshold | default: 7500
+  if threshold == blank
+    assign threshold = settings.free_shipping_threshold | default: 75 | times: 100
+  endif
   assign remaining = threshold | minus: cart.total_price
   assign progress = cart.total_price | times: 100.0 | divided_by: threshold
   if progress > 100
@@ -13,24 +15,26 @@
   endif
 -%}
 
-<div class="free-shipping-bar">
-  <p class="free-shipping-bar__message">
-    {% if remaining > 0 %}
-      you're {{ remaining | money }} away from free shipping!
-    {% else %}
-      You've unlocked free shipping!
-    {% endif %}
-  </p>
-  <div
-    class="free-shipping-bar__track"
-    role="progressbar"
-    aria-valuemin="0"
-    aria-valuemax="100"
-    aria-valuenow="{{ progress | round }}"
-  >
-    <div class="free-shipping-bar__fill" style="width: {{ progress | round: 1 }}%;"></div>
+{%- if settings.free_shipping_bar_enabled -%}
+  <div class="free-shipping-bar">
+    <p class="free-shipping-bar__message">
+      {%- if remaining > 0 -%}
+        You're {{ remaining | money }} away from free shipping
+      {%- else -%}
+        You've unlocked free shipping!
+      {%- endif -%}
+    </p>
+    <div
+      class="free-shipping-bar__track"
+      role="progressbar"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="{{ progress | round }}"
+    >
+      <div class="free-shipping-bar__fill" style="width: {{ progress | round: 1 }}%"></div>
+    </div>
   </div>
-</div>
+{%- endif -%}
 
 {% stylesheet %}
   .free-shipping-bar {
