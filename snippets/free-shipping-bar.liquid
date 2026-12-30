@@ -1,0 +1,58 @@
+{% doc %}
+  Renders a free shipping progress bar.
+
+  @param {number} [threshold] - free shipping threshold in cents. Default: 7500 ($75.00)
+{% enddoc %}
+
+{%- liquid
+  assign threshold = threshold | default: 7500
+  assign remaining = threshold | minus: cart.total_price
+  assign progress = cart.total_price | times: 100.0 | divided_by: threshold
+  if progress > 100
+    assign progress = 100
+  endif
+-%}
+
+<div class="free-shipping-bar">
+  <p class="free-shipping-bar__message">
+    {% if remaining > 0 %}
+      you're {{ remaining | money }} away from free shipping!
+    {% else %}
+      You've unlocked free shipping!
+    {% endif %}
+  </p>
+  <div
+    class="free-shipping-bar__track"
+    role="progressbar"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    aria-valuenow="{{ progress | round }}"
+  >
+    <div class="free-shipping-bar__fill" style="width: {{ progress | round: 1 }}%;"></div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .free-shipping-bar {
+    padding: var(--padding-lg) var(--cart-drawer-padding, var(--padding-lg));
+  }
+
+  .free-shipping-bar__message {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .free-shipping-bar__track {
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
+  }
+
+  .free-shipping-bar__fill {
+    height: 100%;
+    border-radius: 999px;
+    background: rgb(var(--color-foreground-rgb));
+    transition: width 0.3s ease;
+  }
+{% endstylesheet %}
