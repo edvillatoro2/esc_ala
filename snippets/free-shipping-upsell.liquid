@@ -1,0 +1,98 @@
+{% doc %}
+  suggests one product from upsell collection that isnt already in cart, shown only while the customer is below the free shipping threshold.
+{% enddoc %}
+
+{%- liquid
+  assign threshold_cents = settings.free_shipping_threshold | default: 75 | times: 100
+  assign remaining = threshold_cents | minus: cart.total_price
+  assign upsell_product = null
+
+  if settings.free_shipping_bar_enabled and settings.upsell_collection != blank and remaining > 0
+    for candidate in settings.upsell_collection.products
+      unless candidate.available
+        continue
+      endunless
+
+      assign in_cart = false
+      for item in cart.items
+        if item.product_id == candidate.id
+          assign in_cart = true
+          break
+        endif
+      endfor
+
+      unless in_cart
+        assign upsell_product = candidate
+        break
+      endunless
+    endfor
+  endif
+-%}
+
+{%- if upsell_product -%}
+  <div class="free-shipping-upsell">
+    <p class="free-shipping-upsell__heading">Add this to get closer to free shipping</p>
+    <div class="free-shipping-upsell__card">
+      {%- if upsell_product.featured_image -%}
+        {{
+          upsell_product.featured_image
+          | image_url: width: 160
+          | image_tag:
+            loading: 'lazy',
+            width: 80,
+            height: 80,
+            class: 'free-shipping-upsell__image',
+            alt: upsell_product.title
+        }}
+      {%- endif %}
+      <div class="free-shipping-upsell__info">
+        <a href="{{ upsell_product.url }}">{{ upsell_product.title }}</a>
+        <span>{{ upsell_product.selected_or_first_available_variant.price | money }}</span>
+      </div>
+      <button
+        type="button"
+        class="free-shipping-upsell__add"
+        data-variant-id="{{ upsell_product.selected_or_first_available_variant.id }}"
+      >
+        Add
+      </button>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .free-shipping-upsell {
+    padding-block: var(--padding-lg);
+    border-top: 1px solid rgb(var(--color-foreground-rgb) / var(--opacity-10-25));
+  }
+
+  .free-shipping-upsell__heading {
+    margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .free-shipping-upsell__card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .free-shipping-upsell__image {
+    object-fit: cover;
+    border-radius: 4px;
+    width: 80px;
+    height: 80px;
+  }
+
+  .free-shipping-upsell__info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.25rem;
+  }
+
+  .free-shipping-upsell__add {
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+  }
+{% endstylesheet %}

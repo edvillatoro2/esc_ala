@@ -2135,6 +2135,12 @@
         "max": 500,
         "step": 5,
         "default": 75
+      },
+      {
+        "type": "collection",
+        "id": "upsell_collection",
+        "label": "Upsell Collection",
+        "info": "Product suggested in the cart until the customer reaches free shipping threshold."
       }
     ]
   }

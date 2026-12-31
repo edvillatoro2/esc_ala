@@ -36,6 +36,7 @@
 
       <div class="cart-drawer__items">
         {% render 'cart-products', force_empty: true, context: 'drawer' %}
+        {%  render 'free-shipping-upsell' %}
       </div>
     </div>
   {% endcapture %}
